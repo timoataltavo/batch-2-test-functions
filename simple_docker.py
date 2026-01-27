@@ -1,4 +1,4 @@
-from batch_core.types import PathArg, cli_arg
+from batch_core.types import PathArg, cli_arg, MinimalComputeResources
 from batch_worker import Container, function, logging
 
 class PythonImage(Container):
@@ -6,9 +6,10 @@ class PythonImage(Container):
     tag: cli_arg[str] = "3.12-slim"
 
 @function(
+    compute=MinimalComputeResources,
     containers=[PythonImage],
 )
-def simpler_docker(
+def python_script(
     script: PathArg
 ):
     """
