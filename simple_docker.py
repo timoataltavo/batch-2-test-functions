@@ -1,5 +1,5 @@
 from batch_core.types import PathArg, cli_arg, MinimalComputeResources
-from batch_worker import Container, function, logging
+from batch_worker import Container, function, logging, await_function
 
 class PythonImage(Container):
     image = "python"
@@ -37,4 +37,31 @@ def python_script(
     return {
         "exit_code": script_run.exit_code,
         "result": script_run.result,
+    }
+
+
+@function
+def N_python_script(script: PathArg, N: int):
+    """
+    Run the python_script function N times.
+    Args:
+        script: Path to the Python script to run
+        N: Number of times to run the script
+    Returns:
+        dict: Aggregated results of the script executions    
+    """
+    
+    runs = []
+    logging.info("Starting to run the script %d times", N)
+    for i in range(N):
+        run = python_script.run_async(script=script)
+        runs.append(run)
+    
+    completed_runs = await_function(runs)
+    
+    results = [run.result for run in completed_runs]
+    
+    return {
+        "total_runs": N,
+        "results": results,
     }
