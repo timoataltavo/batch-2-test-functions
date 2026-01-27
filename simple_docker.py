@@ -36,5 +36,5 @@ def python_script(
     
     return {
         "exit_code": script_run.exit_code,
-        "result": script_run.result_json,
+        "result": script_run.result,
     }
