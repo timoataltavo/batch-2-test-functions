@@ -24,6 +24,7 @@ def python_script(
     script_run = PythonImage.run(
         command=f"python {script.path.name}",
         copy={script.url: "."},
+        result_json_path="result.json",
     )
 
     if script_run.exit_code != 0:
@@ -35,4 +36,5 @@ def python_script(
     
     return {
         "exit_code": script_run.exit_code,
+        "result": script_run.result_json,
     }
