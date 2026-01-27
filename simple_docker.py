@@ -57,11 +57,9 @@ def N_python_script(script: PathArg, N: int):
         run = python_script.run_async(script=script)
         runs.append(run)
     
-    completed_runs = await_function(runs)
-    
-    results = [run.result for run in completed_runs]
+    function_results = await_function(runs)
     
     return {
         "total_runs": N,
-        "results": results,
+        "results": function_results,
     }
