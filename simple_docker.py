@@ -58,9 +58,16 @@ def N_python_script(script: PathArg, N: int):
         runs.append(run)
     
     results = await_function(runs)
-    
-    output_dict = [result.results for result in results]
-    
+
+    output_dict = [
+        {
+            "success": r.success,
+            "error": r.error,
+            "result": r.result,
+        }
+        for r in results
+    ]
+
     return {
         "total_runs": N,
         "results": output_dict,
