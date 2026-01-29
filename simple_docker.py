@@ -1,5 +1,6 @@
 from batch_core.types import PathArg, cli_arg, MinimalComputeResources
-from batch_worker import Container, function, logging, await_function
+from batch_worker import Container, function, logging, await_function, TempDisk
+
 
 class PythonImage(Container):
     image = "python"
@@ -71,4 +72,43 @@ def N_python_script(script: PathArg, N: int):
     return {
         "total_runs": N,
         "results": output_dict,
+    }
+
+
+@function(
+    compute=MinimalComputeResources,
+    containers=[PythonImage],
+    disks=[TempDisk(size_gb=1)]
+)
+def write_read_script(write_script: PathArg, read_script: PathArg):
+    """
+    A script writes to disk and the other reads it back.
+    Args:
+        write_script: Path to the script that writes data
+        read_script: Path to the script that reads data
+    Returns:
+        dict: Results of read script
+        
+    """
+    
+    logging.info("Running write script: %s", write_script.path.name)
+    
+    write_result = PythonImage.run(
+        command=f"python {write_script.path.name}",
+        copy={write_script.url: "."},
+        mount={TempDisk: "/data"},
+    )
+    
+    logging.info("Write script completed with exit code: %d", write_result.exit_code)    
+    
+    read_result = PythonImage.run(
+        command=f"python {read_script.path.name} {write_result.result['output_file']}",
+        copy={read_script.url: "."},
+        mount={TempDisk: "/data"},        
+    )
+    
+    logging.info("Read script completed with exit code: %d", read_result.exit_code)
+    
+    return {
+        "read_result": read_result.result,
     }
