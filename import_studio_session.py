@@ -28,7 +28,7 @@ def import_config_selector(path: Path) -> list[Path]:
 
 @function(
     compute=ImportComputeResources,
-    local_disks=[ShardDisk],
+    disks=[ShardDisk],
     containers=[StudioImportImage],
 )
 def import_studio_session(
