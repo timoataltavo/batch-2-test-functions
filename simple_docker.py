@@ -101,6 +101,8 @@ def write_read_script(write_script: PathArg, read_script: PathArg):
         copy={write_script.url: "."},
         result_json_path="result.json",
         mount={WRTemp: "/data"},
+        stdout_handler=logging.info,
+        stderr_handler=logging.error,
     )
     
     logging.info("Write script completed with exit code: %d", write_result.exit_code)    
@@ -110,6 +112,8 @@ def write_read_script(write_script: PathArg, read_script: PathArg):
         copy={read_script.url: "."},
         result_json_path="result.json",
         mount={WRTemp: "/data"},        
+        stdout_handler=logging.info,
+        stderr_handler=logging.error,
     )
     
     logging.info("Read script completed with exit code: %d", read_result.exit_code)
