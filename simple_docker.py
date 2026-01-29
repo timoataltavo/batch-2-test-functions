@@ -75,10 +75,13 @@ def N_python_script(script: PathArg, N: int):
     }
 
 
+class WRTemp(TempDisk):
+    size_gb: float = 1.0
+
 @function(
     compute=MinimalComputeResources,
     containers=[PythonImage],
-    disks=[TempDisk(size_gb=1)]
+    disks=[WRTemp],
 )
 def write_read_script(write_script: PathArg, read_script: PathArg):
     """
@@ -94,21 +97,23 @@ def write_read_script(write_script: PathArg, read_script: PathArg):
     logging.info("Running write script: %s", write_script.path.name)
     
     write_result = PythonImage.run(
-        command=f"python {write_script.path.name}",
+        command=f"python {write_script.path.name} --output_path /data/ --result result.json",
         copy={write_script.url: "."},
-        mount={TempDisk: "/data"},
+        result_json_path="result.json",
+        mount={WRTemp: "/data"},
     )
     
     logging.info("Write script completed with exit code: %d", write_result.exit_code)    
     
     read_result = PythonImage.run(
-        command=f"python {read_script.path.name} {write_result.result['output_file']}",
+        command=f"python {read_script.path.name} --input_file {write_result.result['output_file']} --result result.json",
         copy={read_script.url: "."},
-        mount={TempDisk: "/data"},        
+        result_json_path="result.json",
+        mount={WRTemp: "/data"},        
     )
     
     logging.info("Read script completed with exit code: %d", read_result.exit_code)
     
     return {
-        "read_result": read_result.result,
+        "read_result": read_result.result
     }
