@@ -3,8 +3,8 @@ from batch_worker import Container, function, logging, await_function, TempDisk
 
 
 class PythonImage(Container):
-    image = "python"
-    tag: cli_arg[str] = "acrbatchdevkapf.azurecr.io/pythonenv:latest"
+    image = "acrbatchdevkapf.azurecr.io/pythonenv"
+    tag: cli_arg[str] = "latest"
 
 @function(
     compute=MinimalComputeResources,
